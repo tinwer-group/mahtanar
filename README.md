@@ -9,7 +9,7 @@
 Now available for purchase in the ✨new✨ [Tinwer Shop](https://tinwer.shop/pages/mahtanar-collection)!
 <br/>
 
-(For now, also available for purchase at the [Tinwer Etsy Shop](https://etsy.tinwer.shop/listing/1762258422/mahtanar-heat-pump-controller). I apologize in advance for any confusion while I work on switching web stores-- Etsy was having trouble shipping to Canadian customers, so I'm working on something more reliable. Inventory might not be perfectly in sync but I'll try not to *over*stock so all order should get fulfilled.)
+(For now, also available for purchase at the [Tinwer Etsy Shop](https://etsy.tinwer.shop/listing/1762258422/mahtanar-heat-pump-controller). I apologize in advance for any confusion while I work on switching web stores-- Etsy was having trouble shipping to Canadian customers, so I'm working on something more reliable. Inventory might not be perfectly in sync but I'll try not to *over*stock so all orders should get fulfilled.)
 
 # ⚠️
 
@@ -31,7 +31,7 @@ While *in theory* it's possible to connect the Mahtanar board to your heat pump 
 - Home Assistant configured with ESPHome integration
 
 #### Setup Note
-ℹ️ The Mahtanar board comes pre-flashed with a default firmware, and can by used in Home Assistant without any ESPHome interaction. If you're fine with the defaults, you don't need to "Take Control" using ESPHome (and can always do so later if needed).
+ℹ️ The Mahtanar board comes pre-flashed with a default firmware, and can be used in Home Assistant without any ESPHome interaction. If you're fine with the defaults, you don't need to "Take Control" using ESPHome (and can always do so later if needed).
 
 ### Setup
 
@@ -49,14 +49,14 @@ If you have the ethernet version of the board, just connect it to your network.
 
 Frequent troubleshooting tips will be added here, but a common step will likely be to use the configuration files listed below to reset the device back to its factory defaults (or as a starting point for a manual configuration) from the ESPHome dashboard:
 
-1. Select the branch in this repository that matches the revision number printed on your PCB.
-2. Copy the contents of either the `wifi` or `ethernet` yaml files into the config on your ESPHome dashboard, and press "Install".
+1. Select the release branch in this repository that matches the revision number printed on your PCB, e.g. [`1.4-release`](https://github.com/tinwer-group/mahtanar/tree/1.4-release/esphome-configs) for a v1.4 board. (The `main` branch does not contain the default configurations. The first v1.4 boards did not have the revision number on the silkscreen updated; see [PCB REVISIONS](PCB-REVISIONS.md) if you're not sure which board you have.)
+2. Copy the contents of either the `wifi` or `ethernet` yaml file in the `esphome-configs` folder into the config on your ESPHome dashboard, and press "Install".
 
 ## Connecting to Equipment
 
 More details to be added here, though some detailed tutorials can be found online.  The gist of the process is that **WITH THE POWER DISCONNECTED FROM YOUR EQUIPMENT** (breaker off, or lockout switch engaged, depending), you will take the cover off of the wall unit, or panel off the air handler and locate the CN105 connector on the controller board.  The connector is usually red.  There should be some sort of knockout on the cover/panel near the controller board to route the cable outside of the unit.  The cover/panel can then be reinstalled and **THEN** the power turned back on.  You can then connect the other end of the cable to the Mahtanar.
 
-For additional information about locating and connecting to the CN105 port, you may want to refer to the Mistubishi documentation for your equipment which will have instructions for installing e.g. the MHK2 RedLink adapter which is plugged into the same CN105 port.
+For additional information about locating and connecting to the CN105 port, you may want to refer to the Mitsubishi documentation for your equipment which will have instructions for installing e.g. the MHK2 RedLink adapter which is plugged into the same CN105 port.
 
 ### MHK2
 
@@ -68,7 +68,7 @@ The `mitsubishi_itp` component also supports MHK2 thermostats which can be conne
   <summary>What if I don't have an MHK2?</summary>
   The board will still work fine without an MHK2; just connect only the `HP1` port to your equipment and leave the `TS1` port empty.
 
-  If you don't plan on using a thermostat, the thermostat features can be disabled in the configuration streamline your experience.
+  If you don't plan on using a thermostat, the thermostat features can be disabled in the configuration to streamline your experience.
 
   Comment or remove `uart_thermostat` to disable the feature:
   ``` yaml
@@ -108,7 +108,7 @@ The `mitsubishi_itp` component also supports MHK2 thermostats which can be conne
 
 <details>
   <summary>How do I re-flash the board?</summary>
-  In this repository, choose the branch that matched the revision number printed on your PCB (e.g. `v1.3`). Copy either the Ethernet or WiFi configuration from this repository into your ESPHome dashboard and install. If you have previously configured the WiFi, in most circumstances you will not need to reconfigure it.
+  In this repository, choose the release branch that matches the revision number printed on your PCB (e.g. [`1.3-release`](https://github.com/tinwer-group/mahtanar/tree/1.3-release/esphome-configs) for v1.3). Copy either the Ethernet or WiFi configuration from the `esphome-configs` folder of that branch into your ESPHome dashboard and install. If you have previously configured the WiFi, in most circumstances you will not need to reconfigure it.
 </details>
 
 <details>
@@ -116,7 +116,7 @@ The `mitsubishi_itp` component also supports MHK2 thermostats which can be conne
 
   At time of writing, the MahtanarM ships with ESPHome using the [mITP Component library](https://github.com/muart-group/esphome-components) as it's stable (and made by the same author 😉). However since the board uses a standard ESP32-C3 it is possible to flash the board with other firmware options, including (but not limited to):
   
-  - [https://github.com/echavet/MitsubishiCN105ESPHome](echavet/MitsubishiCN105ESPHome), a similar ESPHome library.
+  - [echavet/MitsubishiCN105ESPHome](https://github.com/echavet/MitsubishiCN105ESPHome), a similar ESPHome library.
   - The built-in [ESPHome Mitsubishi CN105 Climate](https://esphome.io/components/climate/mitsubishi_cn105/) component. As of 2026.4 this component is extremely bare-bones, but doesn't require external libraries.
   - For Ecodan systems, [gekkekoe/esphome-ecodan-hp](https://github.com/gekkekoe/esphome-ecodan-hp) can be used (see [additional info here](https://github.com/tinwer-group/mahtanar/tree/1.4-release/esphome-ecodan-hp-configs)).
 
@@ -198,11 +198,11 @@ The `mitsubishi_itp` component also supports MHK2 thermostats which can be conne
   Add an `on_state` to the climate component to call the script above:
   ```yaml
   climate:
-  - platform: mitsubishi_itp
-    ...
-    on_state:
-    then:
-      - lambda: id(update_status_led)->execute(x.mode, x.action);
+    - platform: mitsubishi_itp
+      ...
+      on_state:
+        then:
+          - lambda: id(update_status_led)->execute(x.mode, x.action);
   ```
 </details>
 
@@ -226,7 +226,7 @@ The `mitsubishi_itp` component also supports MHK2 thermostats which can be conne
 
 ## Pinout
 The MahtanarM board follows the normal CN105 pinout conventions, for reference:
-<img width="564" height="285" alt="567202464-01e2992e-c7b9-4d10-be85-d5b3c83018b2" src="https://github.com/user-attachments/assets/12db8f8d-a4b0-4414-b220-d225fbf29bc1" />
+<img width="564" height="285" alt="CN105 connector pinout" src="https://github.com/user-attachments/assets/12db8f8d-a4b0-4414-b220-d225fbf29bc1" />
 
 ## Hardware Revisions
 
