@@ -124,7 +124,7 @@ The `mitsubishi_itp` component also supports MHK2 thermostats which can be conne
 
   A few things to be aware of:
 
-  - With the `enhanced_mhk: true` option (still marked experimental in the [MITP docs](https://muart-group.github.io/user/configuration/)), the thermostat keeps full control of setpoint and mode while Home Assistant is down, with two differences. The MHK2 hides its own schedule menu in this mode, so there is no thermostat schedule to fall back on. It also takes its clock from the board; if the board's time comes from Home Assistant, the clock will be wrong after a board restart until Home Assistant is back.
+  - With the `enhanced_mhk: true` option (still marked experimental in the [MITP docs](https://muart-group.github.io/user/configuration)), the thermostat keeps full control of setpoint and mode while Home Assistant is down, with two differences. The MHK2 hides its own schedule menu in this mode, so there is no thermostat schedule to fall back on. It also takes its clock from the board; if the board's time comes from Home Assistant, the clock will be wrong after a board restart until Home Assistant is back.
   - By default, ESPHome restarts a device that has had no API client (i.e. Home Assistant) connected for 15 minutes. The thermostat is cut off from the heat pump for a few seconds each time. This can be lengthened or disabled with [`reboot_timeout`](https://esphome.io/components/api/):
     ```yaml
     api:
