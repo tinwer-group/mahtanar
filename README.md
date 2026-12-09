@@ -52,6 +52,17 @@ Frequent troubleshooting tips will be added here, but a common step will likely 
 1. Select the branch in this repository that matches the revision number printed on your PCB.
 2. Copy the contents of either the `wifi` or `ethernet` yaml files into the config on your ESPHome dashboard, and press "Install".
 
+#### Common issues
+
+- **The setup page at http://192.168.4.1 doesn't open.** Make sure your computer or phone has actually joined the `mITP Setup` WiFi network (password `mahtanar`) first; the page is only reachable from that network. ([#7](https://github.com/tinwer-group/mahtanar/issues/7))
+- **No sensor values in Home Assistant, and repeated timeout warnings in the log (e.g. `Timeout waiting for response to 5a packet` or `Timed out waiting for 42 packet!`).** The board isn't hearing the heat pump.
+  - Check that you're using the configuration for your board revision; the UART pins and `board` differ between revisions.
+  - Original v1.4 boards (not v1.4b or later) can't receive from equipment that doesn't pull up its own CN105 TX line, which includes some air handlers (e.g. SVZ-\*). See [#6](https://github.com/tinwer-group/mahtanar/issues/6) and [PCB REVISIONS](PCB-REVISIONS.md) for the fix.
+- **The heat pump isn't using the thermostat's temperature.** Choose `Thermostat` in the device's "Temperature Source" drop-down in Home Assistant. The climate entity's current temperature is whatever the heat pump reports, so it can take a little while to follow. If the drop-down is missing, remove the device from Home Assistant and add it again. ([#6](https://github.com/tinwer-group/mahtanar/issues/6), [#17](https://github.com/tinwer-group/mahtanar/issues/17))
+- **The configuration stopped compiling after an ESPHome update.** Configurations aren't updated automatically after the initial setup, so an older one may need a manual change.
+  - Compare your `external_components` section with the current configuration on your board's release branch. Older configurations point at `github://muart-group/esphome`, which has moved to `github://muart-group/esphome-components`. ([#14](https://github.com/tinwer-group/mahtanar/issues/14))
+  - New ESPHome releases occasionally break the component until it is updated; check the [esphome-components issues](https://github.com/muart-group/esphome-components/issues) for a fix or workaround. ([#18](https://github.com/tinwer-group/mahtanar/issues/18), [#20](https://github.com/tinwer-group/mahtanar/issues/20))
+
 ## Connecting to Equipment
 
 More details to be added here, though some detailed tutorials can be found online.  The gist of the process is that **WITH THE POWER DISCONNECTED FROM YOUR EQUIPMENT** (breaker off, or lockout switch engaged, depending), you will take the cover off of the wall unit, or panel off the air handler and locate the CN105 connector on the controller board.  The connector is usually red.  There should be some sort of knockout on the cover/panel near the controller board to route the cable outside of the unit.  The cover/panel can then be reinstalled and **THEN** the power turned back on.  You can then connect the other end of the cable to the Mahtanar.
@@ -103,6 +114,41 @@ The `mitsubishi_itp` component also supports MHK2 thermostats which can be conne
   logger:
     # baud_rate: 0
     baud_rate: 115200
+  ```
+</details>
+
+<details>
+  <summary>Will my thermostat still control the heat pump if Home Assistant is down?</summary>
+
+  Yes. Home Assistant isn't in the control path: the board itself relays between the thermostat and the heat pump, so the thermostat keeps working as long as the board is powered and running. In testing with an MSZ-FS wall unit and an MHK2 (see [#21](https://github.com/tinwer-group/mahtanar/issues/21)), setpoint and mode changes made at the thermostat and the thermostat's own schedule all kept working with Home Assistant disconnected.
+
+  A few things to be aware of:
+
+  - With the experimental `enhanced_mhk: true` option, the MHK2 hides its own schedule menu, so there is no thermostat schedule to fall back on. The MHK2 also takes its clock from the board in this mode; if the board's time comes from Home Assistant, the clock will be wrong after a board restart until Home Assistant is back.
+  - By default, ESPHome restarts a device that has had no API client (i.e. Home Assistant) connected for 15 minutes. The thermostat is cut off from the heat pump for a few seconds each time. This can be lengthened or disabled with [`reboot_timeout`](https://esphome.io/components/api/):
+    ```yaml
+    api:
+      reboot_timeout: 30min # or 0s to never restart
+    ```
+</details>
+
+<details>
+  <summary>Should I change the default passwords?</summary>
+
+  It's a good idea once you've pressed "Take Control" and can edit the configuration. The default configuration has no API encryption key and no OTA password, and the fallback `mITP Setup` hotspot (which comes back whenever the board can't reach your WiFi) uses the same password on every board. All three can be set in the configuration:
+  ```yaml
+  api:
+    encryption:
+      key: !secret api_key # generate one at https://esphome.io/components/api/
+
+  ota:
+    platform: esphome
+    password: !secret ota_password
+
+  wifi:
+    ap:
+      ssid: "mITP Setup"
+      password: !secret ap_password
   ```
 </details>
 
@@ -222,6 +268,8 @@ The `mitsubishi_itp` component also supports MHK2 thermostats which can be conne
   ```
 
   The programmable LED can be disabled by commenting out the configuration above, or used for other purposes (e.g. by removing `internal: true` the LED will appear as a light in Home Assistant).
+
+  The power LED is wired directly to the 3.3v rail and can't be turned off in software. If it's too bright for the room, it can be covered or desoldered. ([#15](https://github.com/tinwer-group/mahtanar/issues/15))
 </details>
 
 ## Pinout
